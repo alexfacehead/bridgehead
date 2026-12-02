@@ -110,4 +110,6 @@ Press **F** in game for a frame-time readout. Measured in Chromium with 160 enem
 - `npm run balance` plays every chapter with a scripted player at several skill levels (sharp, laggy, casual, trained, idle) and prints run length, squad curve, boss fight length, casualties by cause, horde pressure, which boss phases appeared and payout. It also samples 24 runs of a “human-ish” player who misreads a fifth of the telegraphs, reporting clear rate and average losses. `npm run balance -- 2` limits it to one chapter (zero-based).
 - `?demo=1` lets the same autopilot play in the browser; `&chapter=3` starts in that chapter. Useful for watching a build without playing it.
 
+- `npm run deploy` builds the game and publishes `dist/` to the `gh-pages` branch, which GitHub Pages serves at https://alexfacehead.github.io/bridgehead/.
+
 Tests and bots do not replace visual inspection or human balance playtesting.
