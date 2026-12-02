@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a63"/><stop offset="1" stop-color="#062233"/></linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8a92"/><stop offset="1" stop-color="#a9bcc0"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sea)"/>
+  <polygon points="196,0 316,0 400,512 112,512" fill="url(#deck)"/>
+  <polygon points="196,0 204,0 126,512 112,512" fill="#f5bd4f"/><polygon points="308,0 316,0 400,512 386,512" fill="#f5bd4f"/>
+  <g fill="#fff6c8"><rect x="250" y="70" width="12" height="60" rx="6"/><rect x="232" y="170" width="12" height="60" rx="6"/><rect x="268" y="170" width="12" height="60" rx="6"/></g>
+  <g stroke="#061624" stroke-width="8">
+    <circle cx="200" cy="372" r="34" fill="#3a86ff"/><circle cx="312" cy="372" r="34" fill="#3a86ff"/>
+    <circle cx="256" cy="330" r="40" fill="#3a86ff"/><circle cx="256" cy="420" r="38" fill="#3a86ff"/>
+  </g>
+  <g fill="#dbe9ff"><circle cx="246" cy="318" r="12"/><circle cx="192" cy="362" r="10"/><circle cx="304" cy="362" r="10"/><circle cx="248" cy="410" r="11"/></g>
+</svg>
