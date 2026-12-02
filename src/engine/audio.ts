@@ -41,8 +41,9 @@ export class AudioEngine {
       window.addEventListener('pointerup', () => this.unlock());
       window.addEventListener('touchend', () => this.unlock());
       window.addEventListener('keydown', () => this.unlock());
+      window.addEventListener('click', () => this.unlock());
       window.addEventListener('blur', () => this.stopMusic());
-      document.addEventListener('visibilitychange', () => { if (document.hidden) this.stopMusic(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { this.stopMusic(); this.keepAlive?.pause(); } });
     }
   }
   unlock(): void {
@@ -70,13 +71,47 @@ export class AudioEngine {
       const data = this.noiseBuffer.getChannelData(0);
       for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
     }
-    if (this.context.state === 'suspended') void this.context.resume();
+    // iOS reports 'interrupted' after a call or app switch; anything but 'running' needs a resume.
+    if (this.context.state !== 'running') void this.context.resume()?.catch(() => { /* needs a later gesture */ });
+    this.wakePhone();
+  }
+  private keepAlive: HTMLAudioElement | null = null;
+  private primed = false;
+  /**
+   * iPhones treat Web Audio as "ambient" sound: the ring/silent switch mutes it
+   * and it stays locked until something plays inside a touch. Three nudges, all
+   * harmless elsewhere: ask for the playback audio session, loop a silent
+   * media element (media playback ignores the silent switch), and play one
+   * silent sample on the context during the gesture.
+   */
+  private wakePhone(): void {
+    const ctx = this.context;
+    if (!ctx || typeof document === 'undefined' || typeof (document as Document).createElement !== 'function') return;
+    try { const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (session) session.type = 'playback'; } catch { /* not supported */ }
+    try {
+      if (!this.keepAlive) {
+        // a quarter second of 8-bit silence, built in memory
+        const samples = 2000, wav = new Uint8Array(44 + samples), view = new DataView(wav.buffer);
+        const text = (offset: number, value: string): void => { for (let i = 0; i < value.length; i++) wav[offset + i] = value.charCodeAt(i); };
+        text(0, 'RIFF'); view.setUint32(4, 36 + samples, true); text(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data'); view.setUint32(40, samples, true);
+        wav.fill(128, 44);
+        const audio = document.createElement('audio');
+        audio.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+        audio.loop = true; audio.preload = 'auto'; audio.setAttribute('playsinline', ''); audio.setAttribute('x-webkit-airplay', 'deny');
+        this.keepAlive = audio;
+      }
+      if (this.keepAlive.paused) void this.keepAlive.play().catch(() => { /* needs a later gesture */ });
+    } catch { /* media elements unavailable */ }
+    if (!this.primed && ctx.state === 'running') {
+      try { const source = ctx.createBufferSource(); source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); source.connect(ctx.destination); source.start(0); this.primed = true; } catch { /* ignore */ }
+    }
   }
   toggle(): void {
     this.muted = !this.muted;
     if (this.master && this.context) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.55, this.context.currentTime, 0.02);
     try { localStorage.setItem('tb.sound', this.muted ? 'off' : 'on'); } catch { /* optional storage */ }
-    if (!this.muted) this.unlock();
+    if (this.muted) this.keepAlive?.pause(); else this.unlock();
   }
   toggleMusic(): void {
     this.musicMuted = !this.musicMuted;
@@ -187,20 +222,30 @@ export class AudioEngine {
     const intense = boss || combo >= 15, driving = intense || combo >= 5;
     // harmony moves every bar: i – VI – III – VII
     const shift = [0, -4, 3, -2][bar % 4], root = semi(score.root, shift);
+    // Phone speakers reproduce almost nothing below ~200 Hz, so every low part
+    // is doubled an octave or two up and the melody sits in the midrange.
     if (s % 2 === 0) {
       const note = semi(root, score.bass[(s / 2) % 8]);
-      this.tone(note, note, start, step * 1.8, 0.052, score.wave === 'square' ? 'triangle' : score.wave, true);
-      if (s % 8 === 0) this.tone(note / 2, note / 2, start, step * 7, 0.038, 'sine', true);
+      this.tone(note, note, start, step * 1.8, 0.05, score.wave === 'square' ? 'triangle' : score.wave, true);
+      this.tone(note * 2, note * 2, start, step * 1.6, 0.034, 'triangle', true);
+      this.tone(note * 4, note * 4, start, step * 0.9, 0.014, 'triangle', true);
+      if (s % 8 === 0) this.tone(note / 2, note / 2, start, step * 7, 0.035, 'sine', true);
     }
-    if (s % 4 === 0 && (driving || s === 0)) { this.tone(130, 40, start, 0.13, intense ? 0.095 : 0.065, 'sine', true); }
-    if (intense && s % 8 === 4) this.noise(start, 0.11, 0.036, 1800, true, 'bandpass');
-    if (s % 2 === 1 || overdrive || (intense && s % 4 === 2)) this.noise(start, 0.03, driving ? 0.018 : 0.011, 7000, true, 'highpass');
-    if (intense || overdrive) {
-      const lead = semi(root, score.arp[s % 8] + (s >= 8 ? 0 : 0));
-      if (s % 2 === 0 || boss) this.tone(lead * 2, lead * 2, start, step * 1.4, 0.022, score.wave, true, 0.5);
-    } else if (s % 8 === 0) {
-      const pad = semi(root, 12 + [0, 7, 3, 10][(s / 8 + bar) % 4]);
-      this.tone(pad, pad, start, step * 8, 0.018, 'sine', true, 0.5);
+    if (s % 4 === 0 && (driving || s % 8 === 0)) {
+      this.tone(130, 40, start, 0.13, intense ? 0.095 : 0.065, 'sine', true);
+      this.tone(520, 150, start, 0.045, intense ? 0.05 : 0.036, 'triangle', true); // the audible "knock" of the kick
+    }
+    if (s % 8 === 4 && driving) this.noise(start, 0.11, intense ? 0.05 : 0.03, 1800, true, 'bandpass');
+    if (s % 2 === 1 || overdrive || (intense && s % 4 === 2)) this.noise(start, 0.035, driving ? 0.034 : 0.024, 7000, true, 'highpass');
+    // melody: a plucked riff that is always there, busier and brighter when the fight heats up
+    if (s % 2 === 0 || intense || overdrive) {
+      const lead = semi(root, score.arp[(s + (bar % 2 ? 3 : 0)) % 8]) * 2;
+      this.tone(lead, lead, start, step * (intense ? 1.2 : 1.7), intense ? 0.04 : 0.03, intense ? score.wave : 'triangle', true, 0.5);
+    }
+    if (s % 8 === 0) {
+      const pad = semi(root, 24 + [0, 7, 3, 10][(s / 8 + bar) % 4]);
+      this.tone(pad, pad, start, step * 8, 0.02, 'sine', true, 0.5);
+      this.tone(pad * 1.5, pad * 1.5, start, step * 8, 0.012, 'sine', true, 0.5);
     }
     this.beat++; this.nextBeat = start + step;
   }
