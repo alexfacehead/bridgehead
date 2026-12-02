@@ -1,0 +1,19 @@
+{
+  "name": "bridgehead",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node tests/run.mjs",
+    "balance": "node tests/balance.mjs",
+    "deploy": "npm run build && node tests/deploy.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.5"
+  }
+}

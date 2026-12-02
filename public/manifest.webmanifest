@@ -1,0 +1,13 @@
+{
+  "name": "Bridgehead — Squad Expedition",
+  "short_name": "Bridgehead",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#03080f",
+  "theme_color": "#061624",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

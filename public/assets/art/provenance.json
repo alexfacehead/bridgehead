@@ -1,0 +1,15 @@
+{
+  "generator": "Built-in image_gen tool",
+  "assets": [
+    {
+      "file": "units-v2.png",
+      "purpose": "Transparent four-cell character atlas used for the squad, enemies and bosses",
+      "prompt": "Use case: stylized-concept. Asset type: a production game sprite atlas, single square 1024x1024 image with actual transparent background. Exactly a regular 2-column by 2-row grid of four independent centered sprites; each confined within its 512x512 cell with generous clear padding. No lines, labels, text, symbols outside the characters. Style: polished premium mobile arcade 3D miniature, chunky bevels, soft ambient occlusion, crisp silhouettes, matte materials, strong highlights from upper left, orthographic near-overhead camera about 65 degrees elevation, NO perspective background, no floor. TOP LEFT: blue armored sci-fi marine with cyan visor, white shoulder pads, dark gun pointing toward image TOP, visible helmet shoulders backpack boots. TOP RIGHT: orange insectoid alien crawler with six feet and luminous amber eyes facing image BOTTOM. BOTTOM LEFT: heavy crimson armored alien brute, broad shoulders, horns, claws, facing image BOTTOM. BOTTOM RIGHT: purple mechanical enemy turret drone with two barrels and a mint glowing central eye facing image BOTTOM. Entire character including all appendages must fit in its own cell. All four rendered from identical camera elevation, physically shaded, no blurred edges, no drop shadows beyond small under-character contact shadows, no glossy toy look. Character assets for a scrolling squad shooter."
+    },
+    {
+      "file": "expedition-v2.png",
+      "purpose": "Portrait cinematic campaign illustration on the title screen",
+      "prompt": "Use case: stylized-concept. Asset type: portrait cinematic campaign illustration for a premium mobile squad shooter menu. Primary request: atmospheric sci-fi military expedition on a vast elevated causeway over a turquoise ocean. Vertical 2:3 composition. Camera looking along a sunlit pale stone and dark metal bridge toward a distant monumental alien citadel built into sea cliffs, sunlight on mist, tiny colorful transport aircraft, teal ocean with white surf and rocky islands. In the lower third a blue armored marine commander and a small blue squad stand facing the distant citadel, a glowing orange alien silhouette waits far ahead. Refined art direction: high quality stylized 3D game cinematic, rich sculpted forms, dramatic warm sunlight against cool teal water, navy shadows, lush depth, painterly volumetric atmosphere, visually cohesive premium arcade adventure, no childish cartoon, no photoreal violence. The upper third should have dark uncluttered sky so white menu title overlays remain readable. No text, no UI, no logos, no borders. This is original game art, not an existing franchise."
+    }
+  ]
+}
